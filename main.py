@@ -1,33 +1,30 @@
 #!/usr/bin/env python3
-"""One line of real Friday-deploy pain, with timestamps as evidence.
+"""Friday deploy pain in two timestamps.
 
-Writes one line to entry.txt in the make.fun output directory.
-Standard library only, deterministic, no network. 110 characters,
-inside the 140 gate.
+Stdlib only, deterministic, writes entry.txt to MAKEFUN_OUTPUT_DIR.
 """
 import os
 
-# Measured proof up front: 4:58 deploy, 5:01 consequences. The typo
-# getting a support group is the ambush twist; on-call is the bill.
-SETUP = "I deployed Friday at 4:58 p.m. for a typo;"
-PUNCH = "by 5:01 the typo had a support group and I was its weekend on-call."
-
-ENTRY = SETUP + " " + PUNCH
-MAX_CHARS = 140  # gate: one line, 1-140 characters
+LINE = (
+    "I deployed Friday at 4:58 p.m. for a typo; "
+    "by 5:01 the typo had a support group and I was its weekend on-call."
+)
+LIMIT = 140  # gate one line 1-140; 4:58 deploy, 5:01 on-call
 
 
-def output_dir():
-    return os.environ.get("MAKEFUN_OUTPUT_DIR") or (
-        "/output" if os.path.isdir("/output") else "output")
+def emit(text):
+    folder = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if not folder:
+        folder = "/output" if os.path.isdir("/output") else "output"
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "entry.txt"), "w", encoding="utf-8") as fh:
+        fh.write(text + "\n")
 
 
 def main():
-    assert 1 <= len(ENTRY) <= MAX_CHARS and "\n" not in ENTRY
-    out = output_dir()
-    os.makedirs(out, exist_ok=True)
-    with open(os.path.join(out, "entry.txt"), "w", encoding="utf-8") as fh:
-        fh.write(ENTRY + "\n")
-    print(ENTRY)
+    assert 1 <= len(LINE) <= LIMIT and "\n" not in LINE
+    emit(LINE)
+    print(f"{len(LINE)} chars: {LINE}")
 
 
 if __name__ == "__main__":
